@@ -103,10 +103,7 @@ jobs:
         chmod a+x ~/bin/repo
         sudo ln -sf ~/bin/repo /usr/bin/repo
 
-- name: Clone device tree
-      run: |
-        git clone "${{ github.event.inputs.DEVICE_TREE_URL }}" -b "${{ github.event.inputs.DEVICE_TREE_BRANCH }}" "./${{ github.event.inputs.DEVICE_PATH }}"
-      working-directory: ${{ steps.pwd.outputs.workspace-folder }}
+
 
     - name: Repo Sync
       run: |
