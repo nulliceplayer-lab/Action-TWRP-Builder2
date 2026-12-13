@@ -101,14 +101,15 @@ jobs:
         chmod a+x ~/bin/repo
         sudo ln -sf ~/bin/repo /usr/bin/repo
 
-    - name: Initialize repo
+- name: Initialize repo
       run: |
         mkdir -p workspace
         cd workspace
         echo "workspace-folder=$(pwd)" >> $GITHUB_OUTPUT
         git config --global user.name "Nico170420"
         git config --global user.email "b170420nc@gmail.com"
-        repo init --depth=1 -u "${{ github.event.inputs.MANIFEST_URL }}" -b "${{ github.event.inputs.MANIFEST_BRANCH }}"
+        CLEAN_MANIFEST_URL=$(echo "${{ github.event.inputs.MANIFEST_URL }}" | sed -E 's/^\[([^]]+)\]\(.*\)$/\1/')
+        repo init --depth=1 -u "$CLEAN_MANIFEST_URL" -b "${{ github.event.inputs.MANIFEST_BRANCH }}"
       id: pwd
 
     - name: Repo Sync
@@ -116,9 +117,10 @@ jobs:
         repo sync -j$(nproc --all) --force-sync
       working-directory: ${{ steps.pwd.outputs.workspace-folder }}
 
-    - name: Clone device tree
+- name: Clone device tree
       run: |
-        git clone "${{ github.event.inputs.DEVICE_TREE_URL }}" -b "${{ github.event.inputs.DEVICE_TREE_BRANCH }}" "./${{ github.event.inputs.DEVICE_PATH }}"
+        CLEAN_DEVICE_URL=$(echo "${{ github.event.inputs.DEVICE_TREE_URL }}" | sed -E 's/^\[([^]]+)\]\(.*\)$/\1/')
+        git clone "$CLEAN_DEVICE_URL" -b "${{ github.event.inputs.DEVICE_TREE_BRANCH }}" "./${{ github.event.inputs.DEVICE_PATH }}"
       working-directory: ${{ steps.pwd.outputs.workspace-folder }}
 
     - name: Clone common tree
